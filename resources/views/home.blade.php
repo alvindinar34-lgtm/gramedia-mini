@@ -96,19 +96,20 @@
                                 </div>
                             </div>
 
-                            <div class="text-center mb-3">
-                                <img src="{{ asset($book->cover) }}" alt="{{ $book->title }}" class="img-fluid rounded"
-                                    style="height: 280px; object-fit: contain;">
-                            </div>
+                            <br><a href="{{ route('books.show', $book->id) }}" style="font-size: 1.1rem">
+                                <h6 class="fw-bold mb-2">
+                                    {{ $book->title }}
+                                </h6>
+                            </a>
 
                             <div class="mt-auto">
                                 <p class="text-secondary small mb-1">
                                     {{ $book->writer }}
                                 </p>
 
-                                <h6 class="fw-bold mb-2">
-                                    {{ $book->title }}
-                                </h6>
+                                <p class="text-secondary small mb-1">
+                                    {{ $book->name }}
+                                </p>
 
                                 <h5 class="fw-bold text-dark mb-0">
                                     Rp {{ number_format($book->price, 0, ',', '.') }}

@@ -10,12 +10,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SubscriptionPackageBook extends Model {
 
-    public function subscriptionPackage(): BelongsTo {
-        return $this->belongsTo(SubscriptionPackage::class);
+protected $table = 'subscription_package_books';
+
+    public function subscriptionPackage() {
+        return $this->belongsTo(SubscriptionPackage::class, 'subscription_package_id');
     }
 
-    public function book(): BelongsTo {
-        return $this->belongsTo(Book::class);
+    public function book() {
+        return $this->belongsTo(Book::class, 'book_id');
     }
 
 }

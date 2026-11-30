@@ -46,6 +46,15 @@ class SubscriptionPackageControllerTest extends TestCase
             ->assertSee('name_package');
     }
 
+    public function test_export_downloads_subscription_packages_as_an_excel_file(): void
+    {
+        $this->withoutMiddleware([IsloggedIn::class, IsAdmin::class]);
+
+        $response = $this->get(route('admin.subscription-packages.export'));
+
+        $response->assertDownload('subscription_packages.xlsx');
+    }
+
     public function test_books_page_has_a_header_for_the_selection_column(): void
     {
         $this->withoutMiddleware([IsloggedIn::class, IsAdmin::class]);

@@ -4,6 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Checkout;
 use Illuminate\Http\Request;
+use App\Models\Cart;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use App\Services\Midtrans\CreateSnapTokenService;
 
 class CheckoutController extends Controller
 {
@@ -28,17 +33,72 @@ class CheckoutController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'selected_carts' => ['required', 'array', 'min:1'],
+            'selected_carts.*' => ['exists:carts,id'],
+        ]);
+
+        $cartItems = Cart::whereIn('id', $request->selected_carts)
+            ->where('user_id', Auth::user()->id)
+            ->with(['book', 'subscriptionPackage'])
+            ->get();
+
+        $prices = $cartItems->mapWithKeys(fn($row) => [
+            $row->id => $row->subscription_package_id == null
+                ? $row->book->price
+                : $row->subscriptionPackage->price,
+        ]);
+
+        $totalPrice = $prices->sum();
+
+        //dd($totalPrice);
+        DB::beginTransaction();
+        try {
+            $checkout = Checkout::create([
+                'order_code' => 'ORD-' . time(),
+                'user_id' => Auth::user()->id,
+                'total_book' => $cartItems->count(),
+                'total_book_price' => $totalPrice,
+                'status' => 'pending',
+            ]);
+
+            foreach ($cartItems as $item) {
+                Checkout::create([
+                    'checkout_id' => $checkout->id,
+                    'book_id' => $item->book_id,
+                    'subscription_package_id' => $item->subscription_package_id,
+                    'price' => $prices[$item->id],
+                ]);
+            }
+
+            Cart::whereIn('id', $request->selected_carts)->delete();
+            DB::commit();
+            return redirect()->route('checkouts.show', $checkout->id);
+        } catch (\Throwable $th) {
+            DB::rollback();
+            dd($th);
+        }
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Checkout $checkout)
+    public function show($id)
     {
-        //
-    }
+        $checkout = Checkout::findOrFail($id);
+        $snapToken = $id->snap_token;
+        if (is_null($snapToken)) {
+            // If snap token is still NULL, generate snap token and save it to database
 
+            $midtrans = new CreateSnapTokenService($id);
+            $snapToken = $midtrans->getSnapToken();
+
+            $id->snap_token = $snapToken;
+            $id->save();
+        }
+
+        return view('user.checkouts.show', compact('checkout', 'snapToken'));
+    }
     /**
      * Show the form for editing the specified resource.
      */

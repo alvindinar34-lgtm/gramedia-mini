@@ -8,6 +8,8 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Yajra\DataTables\Facades\DataTables;
+use App\Exports\SubscriptionPackagesExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class SubscriptionPackageController extends Controller
 {
@@ -131,6 +133,6 @@ class SubscriptionPackageController extends Controller
 
     public function export()
     {
-        return (new \App\Exports\SubscriptionPackageExport)->download('subscription_packages.xlsx');
+        return Excel::download(new SubscriptionPackagesExport, 'subscription_packages.xlsx');
     }
 }

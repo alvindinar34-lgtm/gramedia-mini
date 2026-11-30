@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\BooksExport;
 use App\Models\Book;
 use App\Models\BookCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Yajra\DataTables\Facades\DataTables;
-use App\Exports\BooksExport;
 use Maatwebsite\Excel\Facades\Excel;
+use Yajra\DataTables\Facades\DataTables;
 
 class BookController extends Controller
 {
@@ -20,7 +20,7 @@ class BookController extends Controller
             return DataTables::eloquent($model)
                 ->addIndexColumn()
                 ->addColumn('coverImg', function ($data) {
-                    return '<img src="'.e($data->cover).'" width="100" class="s-block ms-auto" />';
+                    return '<img src="'.asset($data->cover).'" width="60">';
                 })
                 ->editColumn('price', function ($data) {
                     return 'Rp '.number_format($data->price, 0, ',', '.');
@@ -99,9 +99,12 @@ class BookController extends Controller
         return redirect()->route('admin.books.index')->with('success', 'berhasil membuat data buku baru');
     }
 
-    public function show(Book $book)
+    public function show($id)
     {
-        //
+        $book = Book::with('subscriptionPackageBooks.subscriptionPackage')
+            ->findOrFail($id);
+
+        return view('book.show', compact('book'));
     }
 
     public function edit(Book $book)

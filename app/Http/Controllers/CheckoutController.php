@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Checkout;
 use Illuminate\Http\Request;
 use App\Models\Cart;
+use App\Models\CheckoutBook;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -59,11 +60,12 @@ class CheckoutController extends Controller
                 'user_id' => Auth::user()->id,
                 'total_book' => $cartItems->count(),
                 'total_book_price' => $totalPrice,
+                'total_price' => $totalPrice,
                 'status' => 'pending',
             ]);
 
             foreach ($cartItems as $item) {
-                Checkout::create([
+                CheckoutBook::create([
                     'checkout_id' => $checkout->id,
                     'book_id' => $item->book_id,
                     'subscription_package_id' => $item->subscription_package_id,
@@ -86,18 +88,18 @@ class CheckoutController extends Controller
     public function show($id)
     {
         $checkout = Checkout::findOrFail($id);
-        $snapToken = $id->snap_token;
+        $snapToken = $checkout->snap_token;
         if (is_null($snapToken)) {
             // If snap token is still NULL, generate snap token and save it to database
 
-            $midtrans = new CreateSnapTokenService($id);
+            $midtrans = new CreateSnapTokenService($checkout);
             $snapToken = $midtrans->getSnapToken();
 
-            $id->snap_token = $snapToken;
-            $id->save();
+            $checkout->snap_token = $snapToken;
+            $checkout->save();
         }
 
-        return view('user.checkouts.show', compact('checkout', 'snapToken'));
+        return view('users.checkouts.show', compact('checkout', 'snapToken'));
     }
     /**
      * Show the form for editing the specified resource.

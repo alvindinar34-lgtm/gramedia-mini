@@ -1,8 +1,22 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="container">
-        <div class="card w-50 mx-auto d-block mt-5">
+    <div class="card">
+        <div class="card-body w-50 mx-auto d-block mt-5">
+            <div class="d-flex justify-content-between">
+            <p class="text-secondary">{{ Auth::user()->name }}</p>
+            <p class="text-secondary">{{ $checkout->order_code }}</p>
+            </div>
+            <hr>
+            @foreach ($checkout->checkoutBooks as $checkoutBook)
+                <div class="d-flex justify-content-between">
+                    <p>{{ $checkoutBook->book->title }}</p>
+                    <p>Rp {{ number_format($checkoutBook->price, 0, ',', '.') }}</p>
+                </div>
+            @endforeach
+            <hr>
+            <h3>Total harga : Rp {{ number_format($checkout->total_price, 0, ',', ' .') }}</h3>
+
             @if ($checkout->status == 'pending')
                 <button class="btn btn-primary" id="pay-button">Pay Now</button>
             @else
@@ -42,3 +56,4 @@
             });
         });
     </script>
+@endpush

@@ -7,11 +7,12 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['user_id', 'payment_method', 'total_book', 'total_book_price', 'total_price', 'status', 'order_code', 'snap_token', 'paid_date'])]
-
 class Checkout extends Model
 {
-    public function checkout(): HasMany
+    protected $fillable = [
+        'user_id', 'payment_method', 'total_book', 'total_book_price', 'total_price', 'status', 'order_code', 'snap_token', 'paid_date'
+    ];
+    public function checkoutBooks(): HasMany
     {
         return $this->hasMany(CheckoutBook::class);
     }

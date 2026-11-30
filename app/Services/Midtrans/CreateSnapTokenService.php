@@ -7,8 +7,6 @@ use App\Models\Checkout;
 
 class CreateSnapTokenService extends Midtrans
 {
-    protected $order;
-
     public function __construct(protected Checkout $checkout)
     {
         parent::__construct();
@@ -31,8 +29,8 @@ class CreateSnapTokenService extends Midtrans
                 ],   
             )->all(),
             'customer_details' => [
-                'first_name' => '$this->checkout->user->name',
-                'email' => '$this->checkout->user->email',
+                'first_name' => $this->checkout->user->name,
+                'email' => $this->checkout->user->email,
                 
             ]
         ];
